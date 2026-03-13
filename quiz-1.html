@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Il tuo profilo</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .quiz-header { background: var(--g900); padding-bottom: 0; }
+  .quiz-title-wrap { max-width: 680px; margin: 0 auto; padding: 16px 16px 0; }
+  .quiz-title { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 14px; }
+  .quiz-title strong { color: white; font-size: 16px; display: block; margin-bottom: 2px; }
+
+  .card-wrap { max-width: 660px; margin: 0 auto; padding: 16px 14px 48px; }
+  .q-block { margin-bottom: 28px; }
+  .q-label { font-size: 14px; font-weight: 700; color: var(--n900); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px; }
+  .q-label .q-code { font-size: 11px; font-weight: 700; background: var(--g700); color: white;
+    padding: 2px 8px; border-radius: 20px; letter-spacing: 0.5px; }
+
+  /* RANGE BUTTONS (B1) */
+  .range-opts { display: flex; flex-direction: column; gap: 8px; }
+  .range-btn { padding: 13px 16px; border: 2px solid var(--n300); border-radius: 10px;
+    background: var(--n100); cursor: pointer; font-size: 14px; font-weight: 600;
+    color: var(--n700); transition: all 0.2s; text-align: left; user-select: none; }
+  .range-btn:hover { border-color: var(--g500); background: var(--g50); color: var(--g700); }
+  .range-btn.selected { border-color: var(--g700); background: var(--g50); color: var(--g700); }
+
+  /* PREFILL CHIP */
+  .prefill-chip { display: inline-flex; align-items: center; gap: 6px;
+    background: var(--g50); border: 1px solid var(--g300); border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; color: var(--g700); font-weight: 600; margin-bottom: 10px; }
+
+  /* CONDITIONAL */
+  .conditional { display: none; }
+  .conditional.show { display: block; }
+
+  /* STEP INDICATOR */
+  .step-indicator { text-align: center; font-size: 13px; color: rgba(255,255,255,0.6);
+    padding: 8px 0 12px; }
+  .step-indicator strong { color: white; }
+</style>
+</head>
+<body>
+
+<div class="quiz-header">
+  <nav class="nav" style="position:relative;">
+    <div class="nav-inner">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+      <span style="font-size:12px;color:rgba(255,255,255,0.5);">Passo 1 di 2</span>
+    </div>
+  </nav>
+  <div class="quiz-title-wrap">
+    <div class="quiz-title">
+      <strong id="quiz-title-text">Scopriamo il fondo giusto per te</strong>
+      Un momento per capire il tuo profilo
+    </div>
+    <div class="progress-track" style="margin-bottom:0;">
+      <div class="progress-fill" style="width:25%;"></div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <strong>Blocco A+B</strong> · Profilo e situazione attuale
+  </div>
+</div>
+
+<div class="card-wrap">
+  <!-- A2 TIPO LAVORATORE -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">A1</span> Come sei inquadrato lavorativamente?</div>
+    <div class="prefill-chip" id="prefill-tipo" style="display:none;">✓ Pre-compilato dalla simulazione</div>
+    <div class="options" id="opts-tipo">
+      <div class="opt-card" onclick="selectOpt('tipo','dipendente-privato',this)">
+        <span class="opt-icon">🏢</span>
+        <div class="opt-text"><strong>Dipendente privato</strong><span>Azienda privata, hai diritto al TFR</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('tipo','dipendente-pubblico',this)">
+        <span class="opt-icon">🏛️</span>
+        <div class="opt-text"><strong>Dipendente pubblico</strong><span>PA, enti pubblici, scuola</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('tipo','autonomo',this)">
+        <span class="opt-icon">💼</span>
+        <div class="opt-text"><strong>Autonomo / Partita IVA</strong><span>Libero professionista, imprenditore</span></div>
+        <div class="opt-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A1 ETA -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">A2</span> Quanti anni hai?</div>
+    <div class="prefill-chip" id="prefill-eta" style="display:none;"></div>
+    <div class="field" style="margin:0;">
+      <input type="number" id="eta" inputmode="numeric" placeholder="es. 35" min="18" max="65">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- B1 REDDITO -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">B1</span> Qual è il tuo reddito lordo annuo?</div>
+    <div class="prefill-chip" id="prefill-reddito" style="display:none;"></div>
+    <div class="range-opts" id="opts-reddito">
+      <div class="range-btn" onclick="selectRange('reddito','sotto-25k',this)">Sotto €25.000</div>
+      <div class="range-btn" onclick="selectRange('reddito','25-35k',this)">€25.000 – €35.000</div>
+      <div class="range-btn" onclick="selectRange('reddito','35-50k',this)">€35.000 – €50.000</div>
+      <div class="range-btn" onclick="selectRange('reddito','50-75k',this)">€50.000 – €75.000</div>
+      <div class="range-btn" onclick="selectRange('reddito','oltre-75k',this)">Oltre €75.000</div>
+    </div>
+  </div>
+
+  <!-- B2 GIA FONDO -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">B2</span> Hai già un fondo pensione attivo?</div>
+    <div class="options">
+      <div class="opt-card" onclick="selectOpt('fondo','si',this)">
+        <span class="opt-icon">✅</span>
+        <div class="opt-text"><strong>Sì, ce l'ho già</strong><span>Vorrei confrontarlo o ottimizzarlo</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('fondo','no',this)">
+        <span class="opt-icon">🆕</span>
+        <div class="opt-text"><strong>No, partirei da zero</strong><span>Non ho ancora nessun fondo pensione</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('fondo','nonso',this)">
+        <span class="opt-icon">🤔</span>
+        <div class="opt-text"><strong>Non sono sicuro</strong><span>Vorrei capire meglio</span></div>
+        <div class="opt-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B3 TFR — condizionale -->
+  <div class="q-block conditional" id="q-tfr">
+    <div class="q-label"><span class="q-code">B3</span> Il tuo TFR è ancora in azienda?</div>
+    <div class="options">
+      <div class="opt-card" onclick="selectOpt('tfr','si',this)">
+        <span class="opt-icon">🏦</span>
+        <div class="opt-text"><strong>Sì, è in azienda</strong><span>Non l'ho ancora destinato a nessun fondo</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('tfr','no',this)">
+        <span class="opt-icon">📁</span>
+        <div class="opt-text"><strong>No, l'ho già destinato</strong><span>È già in un fondo pensione o con INPS</span></div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('tfr','nonsocosa',this)">
+        <span class="opt-icon">❓</span>
+        <div class="opt-text"><strong>Non so cos'è il TFR</strong><span>Il liquidazione al termine del rapporto di lavoro</span></div>
+        <div class="opt-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="next-btn" onclick="prosegui()" style="opacity:0.5;" disabled>
+    Continua →
+    <span class="sub">Passo 2 di 2 · Obiettivi e rischio</span>
+  </button>
+
+  <div style="text-align:center;margin-top:14px;">
+    <a href="javascript:history.back()" style="font-size:13px;color:var(--n500);text-decoration:none;">← Torna indietro</a>
+  </div>
+</div>
+
+<script>
+  const answers = {};
+  const params = new URLSearchParams(window.location.search);
+  const flusso = params.get('flusso') || 'A';
+
+  // FRAMING PER FLUSSO
+  const titoli = {
+    A: 'Scopriamo il fondo giusto per te',
+    B: 'Troviamo come colmare il tuo gap',
+    C: 'Ottimizziamo il tuo risparmio fiscale',
+  };
+  document.getElementById('quiz-title-text').textContent = titoli[flusso] || titoli.A;
+
+  // PRE-FILL DA LANDING 2 (flusso B)
+  const etaParam = params.get('eta');
+  const redditoParam = params.get('reddito');
+  const tipoParam = params.get('tipo');
+
+  if (etaParam) {
+    document.getElementById('eta').value = etaParam;
+    answers.eta = etaParam;
+    document.getElementById('prefill-eta').textContent = `✓ Pre-compilato: ${etaParam} anni`;
+    document.getElementById('prefill-eta').style.display = 'inline-flex';
+  }
+
+  if (tipoParam) {
+    const map = { dipendente: 'dipendente-privato', autonomo: 'autonomo' };
+    const val = map[tipoParam] || 'dipendente-privato';
+    const el = document.querySelector(`[onclick*="selectOpt('tipo','${val}'"]`);
+    if (el) { el.classList.add('selected'); el.querySelector('.opt-dot').style.background = 'var(--g700)'; el.querySelector('.opt-dot').style.borderColor = 'var(--g700)'; }
+    answers.tipo = val;
+    document.getElementById('prefill-tipo').style.display = 'inline-flex';
+    if (val === 'dipendente-privato') document.getElementById('q-tfr').classList.add('show');
+  }
+
+  if (redditoParam) {
+    const r = parseFloat(redditoParam);
+    let range = r < 25000 ? 'sotto-25k' : r < 35000 ? '25-35k' : r < 50000 ? '35-50k' : r < 75000 ? '50-75k' : 'oltre-75k';
+    const el = document.querySelector(`[onclick*="selectRange('reddito','${range}'"]`);
+    if (el) el.classList.add('selected');
+    answers.reddito = range;
+    document.getElementById('prefill-reddito').textContent = `✓ Pre-compilato da simulazione`;
+    document.getElementById('prefill-reddito').style.display = 'inline-flex';
+  }
+
+  // PRE-FILL DA LANDING 3 (flusso C)
+  const redditoParamC = params.get('reddito');
+  if (flusso === 'C' && redditoParamC && !redditoParam) {
+    const r = parseFloat(redditoParamC);
+    let range = r < 25000 ? 'sotto-25k' : r < 35000 ? '25-35k' : r < 50000 ? '35-50k' : r < 75000 ? '50-75k' : 'oltre-75k';
+    const el = document.querySelector(`[onclick*="selectRange('reddito','${range}'"]`);
+    if (el) el.classList.add('selected');
+    answers.reddito = range;
+    document.getElementById('prefill-reddito').textContent = `✓ Pre-compilato da simulazione`;
+    document.getElementById('prefill-reddito').style.display = 'inline-flex';
+  }
+
+  checkComplete();
+
+  function selectOpt(key, val, el) {
+    el.closest('.options').querySelectorAll('.opt-card').forEach(c => {
+      c.classList.remove('selected');
+      c.querySelector('.opt-dot').style.background = '';
+      c.querySelector('.opt-dot').style.borderColor = '';
+    });
+    el.classList.add('selected');
+    el.querySelector('.opt-dot').style.background = 'var(--g700)';
+    el.querySelector('.opt-dot').style.borderColor = 'var(--g700)';
+    answers[key] = val;
+    if (key === 'tipo') {
+      const showTfr = val === 'dipendente-privato';
+      document.getElementById('q-tfr').classList.toggle('show', showTfr);
+      if (!showTfr) delete answers.tfr;
+    }
+    checkComplete();
+  }
+
+  function selectRange(key, val, el) {
+    el.closest('.range-opts').querySelectorAll('.range-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = val;
+    checkComplete();
+  }
+
+  function checkComplete() {
+    const eta = document.getElementById('eta').value;
+    const required = ['tipo', 'reddito', 'fondo'];
+    const tipoVal = answers.tipo;
+    if (tipoVal === 'dipendente-privato') required.push('tfr');
+    const ok = eta && parseInt(eta) >= 18 && parseInt(eta) <= 65 && required.every(k => answers[k]);
+    const btn = document.getElementById('next-btn');
+    btn.disabled = !ok; btn.style.opacity = ok ? '1' : '0.5';
+  }
+
+  document.getElementById('eta').addEventListener('input', () => {
+    answers.eta = document.getElementById('eta').value;
+    checkComplete();
+  });
+
+  function prosegui() {
+    const eta = document.getElementById('eta').value;
+    const p = new URLSearchParams(window.location.search);
+    const base = Object.fromEntries(p.entries());
+    const all = { ...base, ...answers, eta };
+    window.location.href = 'quiz-2.html?' + new URLSearchParams(all).toString();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Quanto prenderai di pensione?</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .hero { background: linear-gradient(135deg, var(--g900) 0%, var(--g700) 60%, #2F855A 100%);
+    padding: 28px 24px 56px; text-align: center; color: white; position: relative; overflow: hidden; }
+  .hero h1 { font-size: clamp(22px, 5vw, 40px); font-weight: 800; line-height: 1.25;
+    margin-bottom: 10px; letter-spacing: -0.5px; }
+  .hero h1 span { color: var(--g300); }
+  .hero p { font-size: clamp(14px, 3vw, 16px); color: rgba(255,255,255,0.70);
+    max-width: 480px; margin: 0 auto; line-height: 1.5; }
+  .card-wrap { max-width: 660px; margin: -44px auto 0; padding: 0 14px 48px; position: relative; z-index: 10; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--g900);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+    <a href="quiz-1.html?flusso=A" class="nav-cta">Confronta fondi →</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Quanto prenderai davvero<br>di <span>pensione</span>?</h1>
+  <p>Inserisci età e reddito: calcola il gap e scopri come colmarlo.</p>
+</div>
+
+<div class="card-wrap">
+  <div class="card">
+    <div class="card-title">🧮 La tua simulazione personale</div>
+
+    <label class="label">Tipo di lavoratore</label>
+    <div class="tipo-group">
+      <div class="tipo-btn active" onclick="setTipo('dipendente',this)">👔 Dipendente</div>
+      <div class="tipo-btn" onclick="setTipo('autonomo',this)">💼 Autonomo / P.IVA</div>
+    </div>
+
+    <div class="input-grid" style="margin-bottom:18px;">
+      <div class="field">
+        <label class="label">La tua età</label>
+        <input type="number" id="eta" inputmode="numeric" placeholder="es. 35" min="18" max="65" oninput="checkForm()">
+      </div>
+      <div class="field">
+        <label class="label">Reddito lordo annuo €</label>
+        <input type="number" id="reddito" inputmode="numeric" placeholder="es. 40000" min="10000" oninput="checkForm()">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="calc-btn" onclick="vai()" disabled style="opacity:0.5;">
+      Calcola la mia pensione stimata →
+      <span class="sub">Risultato immediato · Gratuito</span>
+    </button>
+
+    <div class="trust">
+      <div class="trust-item">🔒 Dati al sicuro</div>
+      <div class="trust-item">✅ Calcolo gratuito</div>
+      <div class="trust-item">⚡ Senza registrazione</div>
+    </div>
+  </div>
+  <p class="note">Simulazione a scopo informativo · Metodo contributivo INPS · Coefficienti 2025</p>
+</div>
+
+<script>
+  let tipo = 'dipendente';
+  function setTipo(t, el) {
+    tipo = t;
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    checkForm();
+  }
+  function checkForm() {
+    const eta = parseInt(document.getElementById('eta').value);
+    const reddito = parseFloat(document.getElementById('reddito').value);
+    const ok = eta >= 18 && eta <= 65 && reddito >= 10000;
+    const btn = document.getElementById('calc-btn');
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '1' : '0.5';
+  }
+  function vai() {
+    const eta = document.getElementById('eta').value;
+    const reddito = document.getElementById('reddito').value;
+    window.location.href = `risultati-2.html?eta=${eta}&reddito=${reddito}&tipo=${tipo}`;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Il tuo gap pensionistico</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .hero { background: linear-gradient(135deg, var(--g900) 0%, var(--g700) 60%, #2F855A 100%);
+    padding: 22px 24px 52px; text-align: center; color: white; }
+  .hero h1 { font-size: clamp(20px, 4vw, 32px); font-weight: 800; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.65); }
+  .card-wrap { max-width: 660px; margin: -40px auto 0; padding: 0 14px 48px; position: relative; z-index: 10; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--n500); margin-bottom: 16px; }
+
+  /* BARS */
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .bar-label { width: 150px; font-size: 12px; font-weight: 500; color: var(--n700); flex-shrink: 0; }
+  @media (max-width: 400px) { .bar-label { width: 110px; font-size: 11px; } }
+  .bar-track { flex: 1; height: 38px; background: var(--g50); border-radius: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; transition: width 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+    display: flex; align-items: center; padding-left: 10px; }
+  .bar-fill.salary  { background: linear-gradient(90deg, #276749, #38A169); }
+  .bar-fill.pension { background: linear-gradient(90deg, #2D6A4F, #48BB78); }
+  .bar-amount { font-size: 13px; font-weight: 700; color: white; white-space: nowrap; }
+
+  .rate-pill { display: inline-flex; align-items: center; gap: 6px;
+    background: var(--g50); border: 1px solid var(--g300); color: var(--g700);
+    font-size: 12px; font-weight: 600; padding: 5px 13px; border-radius: 20px; margin-bottom: 18px; }
+
+  .gap-box { background: var(--redbg); border: 2px solid var(--redbd); border-radius: 12px;
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .gap-label { font-size: 13px; font-weight: 600; color: #742A2A; }
+  .gap-label span { display: block; font-size: 11px; font-weight: 400; color: #9B2C2C; margin-top: 2px; }
+  .gap-amount { font-size: 30px; font-weight: 800; color: var(--red); }
+
+  .sol-box { background: var(--g50); border: 2px solid var(--g300); border-radius: 12px;
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .sol-label { font-size: 13px; font-weight: 600; color: var(--g900); }
+  .sol-label span { display: block; font-size: 11px; font-weight: 400; color: var(--g700); margin-top: 2px; }
+  .sol-amount { font-size: 26px; font-weight: 800; color: var(--g700); }
+
+  /* GATE */
+  .gate { background: var(--g50); border: 2px solid var(--g300); border-radius: 14px; padding: 20px 20px; margin-bottom: 18px; }
+  .gate-title { font-size: 15px; font-weight: 700; color: var(--g900); margin-bottom: 6px; }
+  .gate-sub { font-size: 13px; color: var(--n500); margin-bottom: 16px; line-height: 1.5; }
+  .phone-hint { font-size: 12px; color: var(--g700); font-weight: 600; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+    <a href="quiz-1.html?flusso=A" class="nav-cta">Confronta fondi →</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>📊 La tua proiezione pensionistica</h1>
+  <p id="hero-sub">Calcolo basato sui parametri INPS 2025</p>
+</div>
+
+<div class="card-wrap">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="section-label">Stipendio netto vs Pensione stimata</div>
+
+    <div class="bar-row">
+      <div class="bar-label">Stipendio netto oggi</div>
+      <div class="bar-track"><div class="bar-fill salary" id="bar-salary" style="width:100%">
+        <span class="bar-amount" id="val-salary">—</span>
+      </div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Pensione stimata INPS</div>
+      <div class="bar-track"><div class="bar-fill pension" id="bar-pension" style="width:70%">
+        <span class="bar-amount" id="val-pension">—</span>
+      </div></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div class="rate-pill">📉 Tasso di sostituzione stimato: <strong id="val-rate">—</strong></div>
+    </div>
+
+    <div class="gap-box">
+      <div class="gap-label">Il tuo gap mensile<span>La differenza che dovrai colmare</span></div>
+      <div class="gap-amount" id="val-gap">—</div>
+    </div>
+
+    <div class="sol-box">
+      <div class="sol-label">Contributo mensile suggerito<span>Per colmare il gap con un fondo pensione</span></div>
+      <div class="sol-amount" id="val-contrib">—</div>
+    </div>
+  </div>
+
+  <!-- GATE -->
+  <div class="card">
+    <div class="gate">
+      <div class="gate-title">📬 Ricevi la comparazione dei fondi</div>
+      <div class="gate-sub">Scopri quale fondo ti permette di colmare il gap con il minor contributo mensile — personalizzato sul tuo profilo.</div>
+    </div>
+
+    <div class="field">
+      <label class="label">Email</label>
+      <input type="email" id="email" placeholder="la.tua@email.it">
+    </div>
+    <div class="field">
+      <label class="label">Telefono <span style="font-size:11px;color:var(--n500);font-weight:400;">(opzionale)</span></label>
+      <input type="tel" id="telefono" inputmode="tel" placeholder="es. 333 1234567">
+      <div class="phone-hint">💬 Lascia il numero e ti aiuta un esperto gratis, senza impegno</div>
+    </div>
+
+    <button class="btn-primary" id="gate-btn" onclick="prosegui()">
+      Scopri i fondi più adatti a te →
+      <span class="sub">Confronto gratuito · 2 minuti</span>
+    </button>
+
+    <div style="height:16px;"></div>
+    <div style="font-size:11px;color:var(--n500);line-height:1.6;text-align:center;">
+      Cliccando accetti la <a href="#" style="color:var(--g700);">Privacy Policy</a> e i <a href="#" style="color:var(--g700);">Termini di servizio</a>.<br>
+      I tuoi dati non vengono ceduti a terzi senza il tuo consenso.
+    </div>
+
+    <div class="trust">
+      <div class="trust-item">🔒 Dati protetti</div>
+      <div class="trust-item">✅ 0 spam</div>
+      <div class="trust-item">⚡ Risultati immediati</div>
+    </div>
+  </div>
+
+  <p class="note">Simulazione a scopo informativo · Metodo contributivo INPS · Coefficienti di trasformazione 2025</p>
+</div>
+
+<script>
+  function fmt(n) { return '€' + Math.round(n).toLocaleString('it-IT'); }
+
+  function getParams() {
+    const p = new URLSearchParams(window.location.search);
+    return {
+      eta: parseInt(p.get('eta') || '35'),
+      reddito: parseFloat(p.get('reddito') || '40000'),
+      tipo: p.get('tipo') || 'dipendente',
+    };
+  }
+
+  function calcolaStipendioNetto(lordo) {
+    const inps = lordo * 0.0919;
+    const imponibile = lordo - inps;
+    let irpef = imponibile <= 28000 ? imponibile * 0.23
+      : imponibile <= 50000 ? 28000 * 0.23 + (imponibile - 28000) * 0.35
+      : 28000 * 0.23 + 22000 * 0.35 + (imponibile - 50000) * 0.43;
+    return lordo - inps - Math.max(0, irpef - 1300);
+  }
+
+  function init() {
+    const { eta, reddito, tipo } = getParams();
+    document.getElementById('hero-sub').textContent =
+      `${tipo === 'dipendente' ? 'Dipendente' : 'Autonomo'} · ${eta} anni · €${Math.round(reddito/1000)}k reddito lordo`;
+
+    const anniMancanti = 67 - eta;
+    const tassoContrib = tipo === 'dipendente' ? 0.33 : 0.26;
+    let montante = 0;
+    for (let i = 0; i < anniMancanti; i++) montante = (montante + reddito * tassoContrib) * 1.015;
+    const pensioneMensileNetta = (montante * 0.056 / 12) * 0.82;
+    const stipendioNetto = calcolaStipendioNetto(reddito) / 12;
+    const gap = Math.max(0, stipendioNetto - pensioneMensileNetta);
+    const tasso = pensioneMensileNetta / stipendioNetto;
+    const capitale = (gap * 12) / 0.04;
+    const r = 0.05 / 12, n = anniMancanti * 12;
+    const contrib = (capitale * r) / (Math.pow(1 + r, n) - 1);
+
+    document.getElementById('val-salary').textContent = fmt(stipendioNetto) + '/mese';
+    document.getElementById('val-pension').textContent = fmt(pensioneMensileNetta) + '/mese';
+    document.getElementById('val-gap').textContent = fmt(gap) + '/mese';
+    document.getElementById('val-rate').textContent = Math.round(tasso * 100) + '%';
+    document.getElementById('val-contrib').textContent = fmt(contrib) + '/mese';
+    document.getElementById('bar-pension').style.width = Math.min(95, Math.round(tasso * 100)) + '%';
+  }
+
+  function prosegui() {
+    const email = document.getElementById('email').value.trim();
+    if (!email || !email.includes('@')) {
+      document.getElementById('email').focus();
+      document.getElementById('email').style.borderColor = 'var(--red)';
+      return;
+    }
+    const { eta, reddito, tipo } = getParams();
+    const tel = document.getElementById('telefono').value.trim();
+    window.location.href = `quiz-1.html?flusso=B&eta=${eta}&reddito=${reddito}&tipo=${tipo}&email=${encodeURIComponent(email)}&tel=${encodeURIComponent(tel)}`;
+  }
+
+  init();
+</script>
+</body>
+</html>

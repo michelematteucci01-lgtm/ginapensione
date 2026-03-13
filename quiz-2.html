@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Obiettivi e rischio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .quiz-header { background: var(--g900); padding-bottom: 0; }
+  .quiz-title-wrap { max-width: 680px; margin: 0 auto; padding: 16px 16px 0; }
+  .quiz-title { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 14px; }
+  .quiz-title strong { color: white; font-size: 16px; display: block; margin-bottom: 2px; }
+  .step-indicator { text-align: center; font-size: 13px; color: rgba(255,255,255,0.6); padding: 8px 0 12px; }
+  .step-indicator strong { color: white; }
+
+  .card-wrap { max-width: 660px; margin: 0 auto; padding: 16px 14px 48px; }
+  .q-block { margin-bottom: 28px; }
+  .q-label { font-size: 14px; font-weight: 700; color: var(--n900); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px; line-height: 1.4; }
+  .q-label .q-code { font-size: 11px; font-weight: 700; background: var(--g700); color: white;
+    padding: 2px 8px; border-radius: 20px; letter-spacing: 0.5px; flex-shrink: 0; }
+
+  /* HORIZON CARDS (C1) — colored */
+  .horizon-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hor-card { padding: 16px 14px; border-radius: 12px; border: 2px solid transparent;
+    cursor: pointer; text-align: center; transition: all 0.2s; user-select: none; }
+  .hor-card .h-dot { width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 8px; }
+  .hor-card strong { font-size: 14px; font-weight: 700; display: block; margin-bottom: 2px; }
+  .hor-card span { font-size: 11px; opacity: 0.7; }
+  .hor-card.green-card  { background: #F0FFF4; border-color: #C6F6D5; }
+  .hor-card.yellow-card { background: #FFFFF0; border-color: #FAF089; }
+  .hor-card.orange-card { background: #FFF8F0; border-color: #FBD38D; }
+  .hor-card.red-card    { background: #FFF5F5; border-color: #FEB2B2; }
+  .hor-card.green-card  .h-dot { background: #38A169; }
+  .hor-card.yellow-card .h-dot { background: #ECC94B; }
+  .hor-card.orange-card .h-dot { background: #ED8936; }
+  .hor-card.red-card    .h-dot { background: #E53E3E; }
+  .hor-card.selected { border-width: 2px; box-shadow: 0 0 0 2px var(--g700); }
+
+  /* SLIDER C3 */
+  .slider-info { background: var(--g50); border: 1px solid var(--g300); border-radius: 10px;
+    padding: 10px 14px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .slider-info .si-label { font-size: 12px; color: var(--n500); }
+  .slider-info .si-val { font-size: 16px; font-weight: 700; color: var(--g700); }
+
+  /* GDPR */
+  .gdpr-block { background: var(--n100); border: 1px solid var(--n300); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 18px; }
+  .gdpr-title { font-size: 13px; font-weight: 700; color: var(--n900); margin-bottom: 12px; }
+
+  /* PREFILL CHIP */
+  .prefill-chip { display: inline-flex; align-items: center; gap: 6px;
+    background: var(--g50); border: 1px solid var(--g300); border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; color: var(--g700); font-weight: 600; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="quiz-header">
+  <nav class="nav" style="position:relative;">
+    <div class="nav-inner">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+      <span style="font-size:12px;color:rgba(255,255,255,0.5);">Passo 2 di 2</span>
+    </div>
+  </nav>
+  <div class="quiz-title-wrap">
+    <div class="quiz-title">
+      <strong id="quiz-title-text">Quasi fatto — obiettivi e preferenze</strong>
+      Ultime domande per personalizzare il confronto
+    </div>
+    <div class="progress-track" style="margin-bottom:0;">
+      <div class="progress-fill" style="width:75%;"></div>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <strong>Blocco C+D</strong> · Obiettivi, rischio e contatti
+  </div>
+</div>
+
+<div class="card-wrap">
+
+  <!-- C1 ORIZZONTE TEMPORALE -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">C1</span> Quanti anni mancano alla tua pensione?</div>
+    <div class="horizon-opts">
+      <div class="hor-card green-card"  onclick="selectHor('oltre30',this)">
+        <div class="h-dot"></div>
+        <strong>Oltre 30 anni</strong>
+        <span>Profilo azionario</span>
+      </div>
+      <div class="hor-card yellow-card" onclick="selectHor('15-30',this)">
+        <div class="h-dot"></div>
+        <strong>15 – 30 anni</strong>
+        <span>Profilo bilanciato</span>
+      </div>
+      <div class="hor-card orange-card" onclick="selectHor('5-15',this)">
+        <div class="h-dot"></div>
+        <strong>5 – 15 anni</strong>
+        <span>Profilo obbligazionario</span>
+      </div>
+      <div class="hor-card red-card"    onclick="selectHor('meno5',this)">
+        <div class="h-dot"></div>
+        <strong>Meno di 5 anni</strong>
+        <span>Profilo monetario</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- C2 PROFILO RISCHIO -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">C2</span> Il tuo fondo perde il 20% in un anno. Cosa fai?</div>
+    <div class="options">
+      <div class="opt-card" onclick="selectOpt('rischio','prudente',this)">
+        <span class="opt-icon">🛡️</span>
+        <div class="opt-text">
+          <strong>Sposto tutto su un fondo più prudente</strong>
+          <span>Preferisco la sicurezza anche a fronte di rendimenti più bassi</span>
+        </div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('rischio','bilanciato',this)">
+        <span class="opt-icon">⏳</span>
+        <div class="opt-text">
+          <strong>Non faccio nulla, aspetto che si riprenda</strong>
+          <span>So che i mercati oscillano, ho pazienza</span>
+        </div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('rischio','dinamico',this)">
+        <span class="opt-icon">📈</span>
+        <div class="opt-text">
+          <strong>Non mi preoccupo, è normale nel lungo periodo</strong>
+          <span>Punto alla crescita, accetto la volatilità</span>
+        </div>
+        <div class="opt-dot"></div>
+      </div>
+      <div class="opt-card" onclick="selectOpt('rischio','aggressivo',this)">
+        <span class="opt-icon">🚀</span>
+        <div class="opt-text">
+          <strong>Valuto di investire di più approfittando dei prezzi</strong>
+          <span>Le correzioni di mercato sono opportunità</span>
+        </div>
+        <div class="opt-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C3 CONTRIBUTO MENSILE -->
+  <div class="q-block">
+    <div class="q-label"><span class="q-code">C3</span> Quanto vorresti versare ogni mese?</div>
+    <div class="prefill-chip" id="prefill-contributo" style="display:none;"></div>
+    <div class="slider-wrap">
+      <div class="slider-header">
+        <span class="label" style="margin:0;">Contributo mensile</span>
+        <span class="slider-val" id="contributo-val">€200/mese</span>
+      </div>
+      <input type="range" id="contributo" min="50" max="500" value="200" step="10" oninput="onContributo(this)">
+      <div class="slider-hints"><span>€50</span><span style="color:var(--g700);font-weight:600;">€430 max deducibile</span><span>€500</span></div>
+    </div>
+    <div class="slider-info">
+      <div><div class="si-label">Risparmio IRPEF stimato</div><div class="si-val" id="risparmio-val">—</div></div>
+      <div style="text-align:right;"><div class="si-label">Costo reale</div><div class="si-val" id="costo-val">—</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- D1 CONTATTI (solo flusso A — B e C hanno già i contatti) -->
+  <div id="gate-block">
+    <div class="q-block">
+      <div class="q-label"><span class="q-code">D1</span> Dove ti mando la comparazione personalizzata?</div>
+      <div class="field">
+        <label class="label">Email</label>
+        <input type="email" id="email" placeholder="la.tua@email.it">
+      </div>
+      <div class="field">
+        <label class="label">Telefono <span style="font-size:11px;color:var(--n500);font-weight:400;">(opzionale)</span></label>
+        <input type="tel" id="telefono" inputmode="tel" placeholder="es. 333 1234567">
+        <div style="font-size:12px;color:var(--g700);font-weight:600;margin-top:4px;">
+          💬 Lascia il numero e ti aiuta un esperto gratis, senza impegno
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D2 GDPR -->
+  <div class="q-block">
+    <div class="gdpr-block">
+      <div class="gdpr-title">🔒 Consensi e privacy</div>
+      <div class="check-row">
+        <input type="checkbox" id="gdpr1">
+        <label for="gdpr1"><strong>Accetto i Termini di servizio e la Privacy Policy</strong><span class="check-required">*obbligatorio</span></label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="gdpr2">
+        <label for="gdpr2">Acconsento all'invio di comunicazioni commerciali via email</label>
+      </div>
+      <div class="check-row" id="gdpr3-row">
+        <input type="checkbox" id="gdpr3">
+        <label for="gdpr3">Acconsento al contatto telefonico da parte di GinaPensione</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="gdpr4">
+        <label for="gdpr4">Acconsento alla comunicazione dei miei dati ai partner (necessario per ricevere le offerte)</label>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="submit-btn" onclick="submit()" style="opacity:0.5;" disabled>
+    Mostrami la comparazione →
+    <span class="sub">Risultati personalizzati in 5 secondi</span>
+  </button>
+
+  <div style="text-align:center;margin-top:14px;">
+    <a href="quiz-1.html" style="font-size:13px;color:var(--n500);text-decoration:none;" id="back-link">← Torna indietro</a>
+  </div>
+
+  <p class="note" style="margin-top:20px;">
+    Il tuo profilo viene utilizzato per selezionare i fondi più adatti e completare il questionario di adeguatezza (IDD / D.Lgs. 68/2018).
+  </p>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const flusso = params.get('flusso') || 'A';
+  const answers = {};
+
+  // Back link preserva params
+  document.getElementById('back-link').href = 'quiz-1.html?' + params.toString();
+
+  // FLUSSO B/C: contatti già raccolti — nascondi gate D1
+  const emailPrecomp = params.get('email');
+  if (emailPrecomp) {
+    document.getElementById('gate-block').style.display = 'none';
+    answers.email = decodeURIComponent(emailPrecomp);
+    answers.tel = decodeURIComponent(params.get('tel') || '');
+  }
+
+  // FRAMING
+  const titoli = {
+    A: 'Quasi fatto — obiettivi e preferenze',
+    B: 'Troviamo la soluzione al tuo gap',
+    C: 'Ottimizziamo il tuo risparmio fiscale',
+  };
+  document.getElementById('quiz-title-text').textContent = titoli[flusso] || titoli.A;
+
+  // PRE-FILL CONTRIBUTO da landing 3
+  const contributoPrecomp = params.get('contributo');
+  if (contributoPrecomp) {
+    const el = document.getElementById('contributo');
+    el.value = contributoPrecomp;
+    onContributo(el);
+    document.getElementById('prefill-contributo').textContent = `✓ Pre-compilato: €${contributoPrecomp}/mese`;
+    document.getElementById('prefill-contributo').style.display = 'inline-flex';
+  } else {
+    onContributo(document.getElementById('contributo'));
+  }
+
+  // Reddito per calcolo IRPEF
+  const redditoRaw = params.get('reddito') || '';
+  const redditoMap = { 'sotto-25k': 22000, '25-35k': 30000, '35-50k': 42000, '50-75k': 62000, 'oltre-75k': 90000 };
+  let redditoStimato = redditoMap[redditoRaw] || parseFloat(redditoRaw) || 35000;
+
+  function fmt(n) { return '€' + Math.round(n).toLocaleString('it-IT'); }
+
+  function onContributo(el) {
+    const val = parseInt(el.value);
+    const pct = ((val - 50) / (500 - 50)) * 100;
+    el.style.setProperty('--pct', pct + '%');
+    document.getElementById('contributo-val').textContent = '€' + val + '/mese';
+    answers.contributo = val;
+    // Live IRPEF
+    const aliquota = redditoStimato <= 28000 ? 0.23 : redditoStimato <= 50000 ? 0.35 : 0.43;
+    const deducibile = Math.min(val * 12, 5164.57);
+    const risparmio = deducibile * aliquota;
+    const costo = val - (risparmio / 12);
+    document.getElementById('risparmio-val').textContent = fmt(risparmio) + '/anno';
+    document.getElementById('costo-val').textContent = fmt(costo) + '/mese';
+    checkSubmit();
+  }
+
+  function selectHor(val, el) {
+    document.querySelectorAll('.hor-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers.orizzonte = val;
+    checkSubmit();
+  }
+
+  function selectOpt(key, val, el) {
+    el.closest('.options').querySelectorAll('.opt-card').forEach(c => {
+      c.classList.remove('selected');
+      c.querySelector('.opt-dot').style.background = '';
+      c.querySelector('.opt-dot').style.borderColor = '';
+    });
+    el.classList.add('selected');
+    el.querySelector('.opt-dot').style.background = 'var(--g700)';
+    el.querySelector('.opt-dot').style.borderColor = 'var(--g700)';
+    answers[key] = val;
+    checkSubmit();
+  }
+
+  document.getElementById('gdpr1').addEventListener('change', checkSubmit);
+  document.getElementById('email') && document.getElementById('email').addEventListener('input', checkSubmit);
+
+  function checkSubmit() {
+    // TODO (produzione): reintrodurre gdpr1 && hasEmail
+    const required = ['orizzonte', 'rischio'];
+    const ok = required.every(k => answers[k]);
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = !ok; btn.style.opacity = ok ? '1' : '0.5';
+  }
+
+  function submit() {
+    const allParams = { ...Object.fromEntries(params.entries()), ...answers };
+    if (!emailPrecomp) {
+      allParams.email = document.getElementById('email').value;
+      allParams.tel = document.getElementById('telefono').value;
+    }
+    allParams.gdpr = [
+      document.getElementById('gdpr1').checked ? '1' : '0',
+      document.getElementById('gdpr2').checked ? '1' : '0',
+      document.getElementById('gdpr3').checked ? '1' : '0',
+      document.getElementById('gdpr4').checked ? '1' : '0',
+    ].join(',');
+    // → comparazione
+    window.location.href = 'comparatore.html?' + new URLSearchParams(allParams).toString();
+  }
+
+  // Init slider gradient
+  document.getElementById('contributo').style.setProperty('--pct',
+    ((parseInt(document.getElementById('contributo').value) - 50) / 450 * 100) + '%');
+</script>
+</body>
+</html>

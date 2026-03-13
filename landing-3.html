@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Risparmio fiscale</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .hero { background: linear-gradient(135deg, var(--g900) 0%, var(--g700) 60%, #2F855A 100%);
+    padding: 28px 24px 56px; text-align: center; color: white; position: relative; overflow: hidden; }
+  .hero::before { content: '€'; position: absolute; top: -10px; right: 4%;
+    font-size: 160px; font-weight: 900; color: rgba(255,255,255,0.04); pointer-events: none; line-height: 1; }
+  .hero h1 { font-size: clamp(22px, 5vw, 40px); font-weight: 800; line-height: 1.25;
+    margin-bottom: 10px; letter-spacing: -0.5px; }
+  .hero h1 span { color: var(--g300); }
+  .hero p { font-size: clamp(14px, 3vw, 16px); color: rgba(255,255,255,0.70);
+    max-width: 480px; margin: 0 auto; line-height: 1.5; }
+  .card-wrap { max-width: 660px; margin: -44px auto 0; padding: 0 14px 48px; position: relative; z-index: 10; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--g900);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  /* live preview */
+  .preview { background: var(--g50); border: 2px solid var(--g100); border-radius: 12px;
+    padding: 14px 18px; margin-top: 8px; display: flex; justify-content: space-between;
+    align-items: center; transition: all 0.3s; }
+  .preview.active { border-color: var(--g300); background: var(--g50); }
+  .preview-label { font-size: 12px; color: var(--n500); }
+  .preview-val { font-size: 20px; font-weight: 800; color: var(--g700); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+    <a href="quiz-1.html?flusso=A" class="nav-cta">Confronta fondi →</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Stai lasciando<br><span>soldi al Fisco</span> ogni anno</h1>
+  <p>Con un fondo pensione recuperi fino a €2.221 di IRPEF — garantiti dallo Stato.</p>
+</div>
+
+<div class="card-wrap">
+  <div class="card">
+    <div class="card-title">💶 Calcola il tuo risparmio fiscale</div>
+
+    <div class="field">
+      <label class="label">Reddito lordo annuo €</label>
+      <input type="number" id="reddito" inputmode="numeric" placeholder="es. 40.000 €" min="10000" oninput="aggiorna()">
+    </div>
+
+    <div class="slider-wrap">
+      <div class="slider-header">
+        <span class="label" style="margin:0;">Versamento mensile</span>
+        <span class="slider-val" id="slider-display">€200/mese</span>
+      </div>
+      <input type="range" id="contributo" min="50" max="430" value="200" step="10" oninput="onSlider(this)">
+      <div class="slider-hints"><span>€50</span><span>€430 (max deducibile)</span></div>
+    </div>
+
+    <div class="preview" id="preview">
+      <div>
+        <div class="preview-label">Risparmio IRPEF stimato</div>
+        <div class="preview-val" id="prev-val">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="preview-label">Ti costa davvero</div>
+        <div class="preview-val" id="prev-costo">—</div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+    <button class="btn-primary" id="calc-btn" onclick="vai()" disabled style="opacity:0.5;">
+      Vedi il mio risparmio completo →
+      <span class="sub">Calcolo dettagliato · Gratuito</span>
+    </button>
+
+    <div class="trust">
+      <div class="trust-item">🔒 Nessun dato personale</div>
+      <div class="trust-item">✅ Gratuito</div>
+      <div class="trust-item">⚡ Immediato</div>
+    </div>
+  </div>
+  <p class="note">Calcolo informativo · Aliquote IRPEF 2025 · Deducibilità max €5.164/anno (D.Lgs. 252/2005)</p>
+</div>
+
+<script>
+  function fmt(n) { return '€' + Math.round(n).toLocaleString('it-IT'); }
+  function onSlider(el) {
+    const val = parseInt(el.value);
+    const pct = ((val - 50) / (430 - 50)) * 100;
+    el.style.setProperty('--pct', pct + '%');
+    document.getElementById('slider-display').textContent = '€' + val + '/mese';
+    aggiorna();
+  }
+  function aggiorna() {
+    const reddito = parseFloat(document.getElementById('reddito').value);
+    const contributo = parseInt(document.getElementById('contributo').value);
+    const btn = document.getElementById('calc-btn');
+    if (!reddito || reddito < 10000) { btn.disabled = true; btn.style.opacity = '0.5'; return; }
+    btn.disabled = false; btn.style.opacity = '1';
+    const aliquota = reddito <= 28000 ? 0.23 : reddito <= 50000 ? 0.35 : 0.43;
+    const risparmioAnnuo = Math.min(contributo * 12, 5164.57) * aliquota;
+    const costoReale = contributo - (risparmioAnnuo / 12);
+    document.getElementById('prev-val').textContent = fmt(risparmioAnnuo) + '/anno';
+    document.getElementById('prev-costo').textContent = fmt(costoReale) + '/mese';
+    document.getElementById('preview').classList.add('active');
+  }
+  function vai() {
+    const reddito = document.getElementById('reddito').value;
+    const contributo = document.getElementById('contributo').value;
+    window.location.href = `risultati-3.html?reddito=${reddito}&contributo=${contributo}`;
+  }
+  document.querySelector('input[type=range]').style.setProperty('--pct', '38%');
+</script>
+</body>
+</html>

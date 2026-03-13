@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — Confronta i fondi pensione</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--g900) 0%, var(--g700) 70%, #2F855A 100%);
+    padding: 52px 24px 64px; text-align: center; color: white; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 44px;
+    background: var(--g50); clip-path: ellipse(60% 100% at 50% 100%); }
+  .hero h1 { font-size: clamp(26px, 6vw, 48px); font-weight: 800; line-height: 1.2;
+    letter-spacing: -0.5px; margin-bottom: 14px; }
+  .hero h1 span { color: var(--g300); }
+  .hero p { font-size: clamp(15px, 3vw, 18px); color: rgba(255,255,255,0.75);
+    max-width: 500px; margin: 0 auto 28px; line-height: 1.6; }
+  .hero-cta { display: inline-block; background: var(--g300); color: var(--g900);
+    font-size: 17px; font-weight: 800; padding: 16px 36px; border-radius: 12px;
+    text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s; }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+  .hero-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 12px; }
+
+  /* STATS BAR */
+  .stats { background: white; border-bottom: 1px solid var(--n300); padding: 16px 24px; }
+  .stats-inner { max-width: 680px; margin: 0 auto;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px; }
+  .stat { text-align: center; }
+  .stat strong { display: block; font-size: 22px; font-weight: 800; color: var(--g700); }
+  .stat span { font-size: 12px; color: var(--n500); }
+
+  /* HOW IT WORKS */
+  .section { padding: 40px 0 8px; }
+  .section-title { font-size: 22px; font-weight: 800; color: var(--n900);
+    margin-bottom: 8px; text-align: center; }
+  .section-sub { font-size: 14px; color: var(--n500); text-align: center; margin-bottom: 28px; }
+
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step-card { background: white; border-radius: 14px; padding: 20px 20px;
+    display: flex; align-items: flex-start; gap: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--g700);
+    color: white; font-size: 16px; font-weight: 800; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-text strong { font-size: 15px; font-weight: 700; color: var(--n900); display: block; margin-bottom: 4px; }
+  .step-text span { font-size: 13px; color: var(--n500); line-height: 1.5; }
+
+  /* WHY US */
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  @media (max-width: 480px) { .features { grid-template-columns: 1fr; } }
+  .feat { background: white; border-radius: 14px; padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .feat-icon { font-size: 28px; margin-bottom: 8px; }
+  .feat strong { font-size: 14px; font-weight: 700; color: var(--n900); display: block; margin-bottom: 4px; }
+  .feat span { font-size: 12px; color: var(--n500); line-height: 1.5; }
+
+  /* LANDING VARIANTS CALLOUT */
+  .also-wrap { background: white; border-radius: 14px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-top: 14px; }
+  .also-title { font-size: 14px; font-weight: 700; color: var(--n700); margin-bottom: 12px; }
+  .also-links { display: flex; flex-direction: column; gap: 8px; }
+  .also-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--g50); border: 1px solid var(--g100); border-radius: 10px;
+    text-decoration: none; transition: all 0.2s; }
+  .also-link:hover { background: var(--g100); border-color: var(--g300); }
+  .also-link .al-icon { font-size: 20px; }
+  .also-link .al-text strong { font-size: 13px; font-weight: 700; color: var(--g900); display: block; }
+  .also-link .al-text span { font-size: 11px; color: var(--n500); }
+  .also-link .al-arrow { margin-left: auto; color: var(--g700); font-size: 16px; font-weight: 700; }
+
+  /* CTA BOTTOM */
+  .cta-section { background: linear-gradient(135deg, var(--g900), var(--g700));
+    border-radius: 16px; padding: 32px 24px; text-align: center; margin-top: 28px; }
+  .cta-section h2 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 8px; }
+  .cta-section p { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+  .cta-section a { display: inline-block; background: var(--g300); color: var(--g900);
+    font-size: 16px; font-weight: 800; padding: 14px 32px; border-radius: 12px;
+    text-decoration: none; transition: transform 0.15s; }
+  .cta-section a:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>Gina<span>Pensione</span></div>
+    <a href="quiz-1.html?flusso=A" class="nav-cta">Confronta gratis →</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Confronta i fondi pensione.<br><span>Scegli quello giusto per te.</span></h1>
+  <p>Analisi gratuita in 2 minuti. Nessun venditore, nessun costo nascosto. Solo il confronto che ti serve.</p>
+  <a href="quiz-1.html?flusso=A" class="hero-cta">Inizia il confronto gratuito →</a>
+  <p class="hero-sub">Oltre 14 fondi analizzati · Dati COVIP aggiornati · 100% gratuito</p>
+</div>
+
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat"><strong>14+</strong><span>Fondi comparati</span></div>
+    <div class="stat"><strong>€5.164</strong><span>Deducibili/anno</span></div>
+    <div class="stat"><strong>2 min</strong><span>Per il confronto</span></div>
+    <div class="stat"><strong>0€</strong><span>Costo consulenza</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="section">
+    <div class="section-title">Come funziona</div>
+    <div class="section-sub">Tre passi per trovare il fondo più adatto a te</div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Raccontaci il tuo profilo</strong>
+          <span>Età, situazione lavorativa, obiettivi di risparmio. 8 domande, circa 2 minuti.</span>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Vedi la comparazione personalizzata</strong>
+          <span>I 3 fondi migliori per il tuo profilo, con rendimenti storici, costi reali e risparmio fiscale calcolato su di te.</span>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Attiva online o con un esperto</strong>
+          <span>Completa in autonomia o parla con un consulente gratuito. Nessun impegno fino alla firma.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Perché GinaPensione</div>
+    <div class="features">
+      <div class="feat">
+        <div class="feat-icon">🔍</div>
+        <strong>Confronto trasparente</strong>
+        <span>Nessun fondo paga per apparire primo. Il ranking è basato solo sui dati.</span>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">💶</div>
+        <strong>Risparmio fiscale calcolato</strong>
+        <span>Ti mostriamo esattamente quanto risparmi di IRPEF con ogni fondo.</span>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📱</div>
+        <strong>Tutto online</strong>
+        <span>Dal confronto alla sottoscrizione, senza carta e senza agenzie.</span>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🛡️</div>
+        <strong>Normativa IDD</strong>
+        <span>Ogni consulenza rispetta le norme di distribuzione assicurativa italiane.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Hai già un'idea?</div>
+    <div class="section-sub">Parti da uno dei nostri strumenti gratuiti</div>
+    <div class="also-wrap">
+      <div class="also-links">
+        <a href="landing-2.html" class="also-link">
+          <span class="al-icon">📉</span>
+          <div class="al-text">
+            <strong>Calcolatore gap pensionistico</strong>
+            <span>Scopri quanto prenderai di pensione INPS e quanto ti manca</span>
+          </div>
+          <span class="al-arrow">→</span>
+        </a>
+        <a href="landing-3.html" class="also-link">
+          <span class="al-icon">💶</span>
+          <div class="al-text">
+            <strong>Calcolatore risparmio fiscale</strong>
+            <span>Calcola quanto risparmi di IRPEF con un fondo pensione</span>
+          </div>
+          <span class="al-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Inizia il confronto gratuito</h2>
+    <p>2 minuti. Nessun costo. Nessun impegno.</p>
+    <a href="quiz-1.html?flusso=A">Confronta i fondi →</a>
+  </div>
+
+  <div class="trust" style="margin-top:24px;">
+    <div class="trust-item">🔒 Dati protetti</div>
+    <div class="trust-item">✅ Gratuito</div>
+    <div class="trust-item">⚖️ Normativa IDD</div>
+  </div>
+</div>
+
+</body>
+</html>

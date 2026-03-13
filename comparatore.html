@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GinaPensione — I fondi consigliati per te</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+
+  /* ── HERO ── */
+  .hero-comp { background: linear-gradient(135deg, var(--g900), var(--g700));
+    padding: 24px 20px 32px; text-align: center; color: white; }
+  .hero-comp .label-top { font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--g300); margin-bottom: 6px; }
+  .hero-comp h1 { font-size: 22px; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+  .hero-comp p { font-size: 13px; color: rgba(255,255,255,0.65); }
+
+  /* ── SUMMARY BOXES ── */
+  .summary-strip { background: white; border-bottom: 1px solid var(--n300); padding: 14px 16px; }
+  .summary-inner { max-width: 680px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 420px) { .summary-inner { grid-template-columns: repeat(2, 1fr); } }
+  .sum-box { background: var(--n100); border: 1px solid var(--n300); border-radius: 10px;
+    padding: 10px 12px; text-align: center; }
+  .sum-box .sum-icon { font-size: 18px; margin-bottom: 3px; }
+  .sum-box .sum-label { font-size: 10px; color: var(--n500); text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600; display: block; }
+  .sum-box .sum-val { font-size: 13px; font-weight: 700; color: var(--n900);
+    display: block; margin-top: 2px; line-height: 1.3; }
+  .sum-box.green { background: var(--g50); border-color: var(--g100); }
+  .sum-box.green .sum-val { color: var(--g700); }
+
+  /* ── SITUATION CARD ── */
+  .sit-card { background: white; border-radius: 14px; padding: 22px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 14px; }
+  .sit-title { font-size: 15px; font-weight: 800; color: var(--n900); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px; }
+  .sit-row { display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--n300); gap: 12px; }
+  .sit-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .sit-row-left { flex: 1; }
+  .sit-row-left .sit-name { font-size: 13px; font-weight: 600; color: var(--n700); margin-bottom: 3px; }
+  .sit-row-left .sit-desc { font-size: 12px; color: var(--n500); line-height: 1.5; }
+  .sit-row-right { text-align: right; flex-shrink: 0; }
+  .sit-row-right .sit-num { font-size: 18px; font-weight: 800; line-height: 1; }
+  .sit-row-right .sit-num.red { color: var(--red); }
+  .sit-row-right .sit-num.green { color: var(--g700); }
+  .sit-row-right .sit-num.amber { color: var(--yel); }
+  .sit-row-right .sit-sub { font-size: 10px; color: var(--n500); margin-top: 2px; display: block; }
+
+  /* ── ALERT TFR ── */
+  .tfr-alert { background: #FFF5F5; border: 2px solid #FC8181; border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px; }
+  .tfr-alert .tfr-title { font-size: 14px; font-weight: 800; color: #C53030;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .tfr-alert .tfr-row { display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--n700); padding: 5px 0;
+    border-bottom: 1px solid #FEB2B2; }
+  .tfr-alert .tfr-row:last-child { border-bottom: none; }
+  .tfr-alert .tfr-row span:last-child { font-weight: 700; }
+  .tfr-delta-row { display: flex; justify-content: space-between;
+    font-size: 14px; font-weight: 800; color: #276749;
+    background: #F0FFF4; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+
+  /* ── RECOMMENDATION ── */
+  .rec-card { background: linear-gradient(135deg, var(--g900), #1e5c3a);
+    border-radius: 14px; padding: 20px 20px; margin-bottom: 20px; color: white; }
+  .rec-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--g300); margin-bottom: 8px; }
+  .rec-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; line-height: 1.3; }
+  .rec-reasons { display: flex; flex-direction: column; gap: 8px; }
+  .rec-reason { display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.5; }
+  .rec-reason .check { color: var(--g300); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-head { font-size: 17px; font-weight: 800; color: var(--n900); margin-bottom: 4px; }
+  .sec-sub { font-size: 13px; color: var(--n500); margin-bottom: 16px; }
+
+  /* ── FONDO CARD ── */
+  .fondo-card { background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 14px;
+    border: 2px solid var(--n300); transition: border-color 0.2s; }
+  .fondo-card.best { border-color: var(--g300); }
+
+  .fondo-head { padding: 16px 18px 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .fondo-title { font-size: 16px; font-weight: 800; color: var(--n900); }
+  .fondo-sub { font-size: 12px; color: var(--n500); margin-top: 2px; }
+  .badge { font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .badge-best { background: var(--g100); color: var(--g700); }
+  .badge-alt  { background: var(--n100); color: var(--n700); }
+  .badge-high { background: #EBF8FF; color: #2B6CB0; }
+
+  .fondo-metrics { display: grid; grid-template-columns: repeat(3,1fr);
+    border-top: 1px solid var(--n300); }
+  .metric { padding: 12px 10px; text-align: center;
+    border-right: 1px solid var(--n300); }
+  .metric:last-child { border-right: none; }
+  .metric-val { font-size: 17px; font-weight: 800; color: var(--g700);
+    display: block; line-height: 1; }
+  .metric-val.red { color: var(--red); }
+  .metric-val.blue { color: #2B6CB0; }
+  .metric-label { font-size: 10px; color: var(--n500); text-transform: uppercase;
+    letter-spacing: 0.4px; margin-top: 3px; display: block; }
+
+  .fondo-irpef { background: var(--g50); border-top: 1px solid var(--g100);
+    padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .fondo-irpef .irpef-label { font-size: 12px; color: var(--g700); font-weight: 600; }
+  .fondo-irpef .irpef-val { font-size: 15px; font-weight: 800; color: var(--g700); }
+
+  .fondo-footer { padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--n300); }
+  .fondo-desc { font-size: 12px; color: var(--n500); line-height: 1.5; flex: 1; }
+  .btn-fondo { background: var(--g700); color: white; font-size: 13px; font-weight: 700;
+    padding: 10px 18px; border-radius: 10px; text-decoration: none;
+    white-space: nowrap; border: none; cursor: pointer; transition: background 0.2s; }
+  .btn-fondo:hover { background: var(--g900); }
+  .btn-fondo-outline { background: white; color: var(--g700); border: 2px solid var(--g300);
+    font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 10px;
+    white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+  .btn-fondo-outline:hover { background: var(--g50); }
+
+  /* ── ISC INDICATOR ── */
+  .isc-bar-wrap { padding: 10px 18px 14px; border-top: 1px solid var(--n300); }
+  .isc-bar-label { display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--n500); margin-bottom: 5px; }
+  .isc-bar-label span:first-child { font-weight: 600; color: var(--n700); }
+  .isc-track { height: 6px; background: var(--n300); border-radius: 3px; overflow: hidden; }
+  .isc-fill { height: 100%; border-radius: 3px; background: var(--g500); }
+
+  /* ── CTA BOTTOM ── */
+  .cta-bottom { background: linear-gradient(135deg, var(--g900), var(--g700));
+    border-radius: 16px; padding: 28px 22px; text-align: center; margin-top: 24px; }
+  .cta-bottom h2 { font-size: 19px; font-weight: 800; color: white; margin-bottom: 6px; }
+  .cta-bottom p { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 18px; line-height: 1.5; }
+  .btn-cta-main { display: inline-block; background: var(--g300); color: var(--g900);
+    font-size: 15px; font-weight: 800; padding: 14px 28px; border-radius: 12px;
+    border: none; cursor: pointer; transition: transform 0.15s; width: 100%; }
+  .btn-cta-main:hover { transform: translateY(-1px); }
+  .cta-note { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 10px; }
+
+  /* ── TFR INFO BOX ── */
+  .tfr-info { background: var(--g50); border: 2px solid var(--g100); border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 14px; }
+  .tfr-info p { font-size: 13px; color: var(--n700); line-height: 1.6; }
+  .tfr-info strong { color: var(--n900); }
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+        <path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/>
+      </svg>
+      Gina<span>Pensione</span>
+    </div>
+    <a href="quiz-1.html" class="nav-cta">← Modifica profilo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero-comp">
+  <div class="label-top">Analisi completata</div>
+  <h1 id="hero-title">I fondi consigliati per te</h1>
+  <p id="hero-sub">Basato sul tuo profilo · Calcolato in tempo reale</p>
+</div>
+
+<!-- SUMMARY BOXES -->
+<div class="summary-strip">
+  <div class="summary-inner" id="summary-boxes">
+    <!-- popolato da JS -->
+  </div>
+</div>
+
+<div class="wrap" style="padding-top:24px;">
+
+  <!-- SITUATION CARD -->
+  <div class="sit-card">
+    <div class="sit-title">📊 La tua situazione previdenziale</div>
+    <div id="sit-rows">
+      <!-- popolato da JS -->
+    </div>
+  </div>
+
+  <!-- TFR ALERT o INFO -->
+  <div id="tfr-section"></div>
+
+  <!-- RECOMMENDATION -->
+  <div class="rec-card" id="rec-card">
+    <!-- popolato da JS -->
+  </div>
+
+  <!-- FONDI -->
+  <div class="sec-head">Confronto fondi</div>
+  <div class="sec-sub" id="fondi-sub">Ordinati per compatibilità con il tuo profilo</div>
+
+  <div id="fondi-list">
+    <!-- popolato da JS -->
+  </div>
+
+  <!-- CTA BOTTOM -->
+  <div class="cta-bottom">
+    <h2>Vuoi saperne di più?</h2>
+    <p>Un esperto ti contatta gratuitamente per rispondere alle tue domande senza impegno.</p>
+    <button class="btn-cta-main" onclick="ctaClick()">Parla con un esperto →</button>
+    <div class="cta-note">Gratuito · Senza impegno · Risposta entro 24h</div>
+  </div>
+
+  <p style="font-size:11px;color:var(--n500);text-align:center;margin-top:20px;line-height:1.6;">
+    I dati mostrati sono stime illustrative basate sul tuo profilo. Non costituiscono consulenza finanziaria.<br>
+    Rendimenti passati non garantiscono rendimenti futuri. Dati COVIP 2024.
+  </p>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// 1. PARSE PARAMS
+// ─────────────────────────────────────────────
+const p = new URLSearchParams(window.location.search);
+const tipo       = p.get('tipo')      || 'dipendente-privato';
+const reddito    = p.get('reddito')   || '35-50k';
+const fondo      = p.get('fondo')     || 'no';
+const tfr        = p.get('tfr')       || 'no';
+const orizzonte  = p.get('orizzonte') || '15-30';
+const rischio    = p.get('rischio')   || 'bilanciato';
+const contributo = parseInt(p.get('contributo') || '150');
+const eta        = parseInt(p.get('eta') || '40');
+
+// ─────────────────────────────────────────────
+// 2. LOOKUP TABLES
+// ─────────────────────────────────────────────
+const redditoMap = {
+  'sotto-25k': { label: '< €25.000',  midpoint: 22000, aliquota: 0.23 },
+  '25-35k':    { label: '€25–35k',    midpoint: 30000, aliquota: 0.25 },
+  '35-50k':    { label: '€35–50k',    midpoint: 42000, aliquota: 0.35 },
+  '50-75k':    { label: '€50–75k',    midpoint: 60000, aliquota: 0.43 },
+  'oltre-75k': { label: '> €75.000',  midpoint: 85000, aliquota: 0.43 },
+};
+const orizzonteMap = {
+  'oltre30': { label: '30+ anni',  anni: 32 },
+  '15-30':   { label: '15–30 anni', anni: 22 },
+  '5-15':    { label: '5–15 anni',  anni: 10 },
+  'meno5':   { label: '< 5 anni',   anni: 3  },
+};
+const rischioMap = {
+  'prudente':   { label: '🟢 Prudente',   color: 'green'  },
+  'bilanciato': { label: '🟡 Bilanciato', color: 'yellow' },
+  'dinamico':   { label: '🟠 Dinamico',   color: 'orange' },
+  'aggressivo': { label: '🔴 Aggressivo', color: 'red'    },
+};
+const tipoMap = {
+  'dipendente-privato': '👔 Dip. Privato',
+  'dipendente-pubblico':'🏛 Dip. Pubblico',
+  'autonomo':           '💼 Autonomo/P.IVA',
+};
+
+const rd   = redditoMap[reddito]    || redditoMap['35-50k'];
+const orz  = orizzonteMap[orizzonte]|| orizzonteMap['15-30'];
+const risc = rischioMap[rischio]    || rischioMap['bilanciato'];
+
+// ─────────────────────────────────────────────
+// 3. CALCOLI
+// ─────────────────────────────────────────────
+
+// Gap pensionistico
+const tassoSostituzione = tipo === 'dipendente-pubblico' ? 0.70 : 0.60;
+const reddito_mensile   = rd.midpoint / 12;
+const pensione_stimata  = reddito_mensile * tassoSostituzione;
+const gap_mensile       = reddito_mensile - pensione_stimata;
+
+// Beneficio IRPEF
+const max_deducibile   = 5164.57;
+const contributo_annuo = contributo * 12;
+const deducibile       = Math.min(contributo_annuo, max_deducibile);
+const risparmio_irpef  = deducibile * rd.aliquota;
+const risparmio_mensile_irpef = risparmio_irpef / 12;
+
+// Montante proiettato a scadenza (contributo mensile × anni)
+const anni = orz.anni;
+const r_fondo   = 0.05;  // rendimento netto stimato fondo
+const r_tfr_az  = 0.025; // rendimento TFR in azienda (~1.5% + 75%*inf)
+// Formula montante con versamenti periodici: PMT * [(1+r)^n - 1] / r
+const n_mesi = anni * 12;
+const r_mese = r_fondo / 12;
+const montante = contributo * ((Math.pow(1 + r_mese, n_mesi) - 1) / r_mese);
+
+// TFR delta fiscale (solo dipendente privato o pubblico)
+const isDipendente = tipo === 'dipendente-privato' || tipo === 'dipendente-pubblico';
+const anniLavorati = Math.max(5, eta - 25);
+const tfr_annuo    = rd.midpoint / 13.5;
+const tfr_attuale  = tfr_annuo * anniLavorati;
+
+// TFR in azienda proiettato
+const tfr_futuro_az    = tfr_attuale * Math.pow(1 + r_tfr_az, anni);
+// TFR in fondo proiettato
+const tfr_futuro_fondo = tfr_attuale * Math.pow(1 + r_fondo, anni);
+
+// Tassa su TFR in azienda: tassazione separata ≈ aliquota marginale IRPEF
+const tassa_az = tfr_futuro_az * rd.aliquota;
+// Tassa su TFR in fondo: 15% - 0.3% per ogni anno oltre il 15°, min 9%
+const anni_totali_fondo = anniLavorati + anni;
+const aliq_fondo = Math.max(0.09, 0.15 - 0.003 * Math.max(0, anni_totali_fondo - 15));
+const tassa_fondo_tfr = tfr_futuro_fondo * aliq_fondo;
+
+// Delta: (netto azienda) vs (netto fondo)
+const netto_az    = tfr_futuro_az    - tassa_az;
+const netto_fondo = tfr_futuro_fondo - tassa_fondo_tfr;
+const delta_totale = netto_fondo - netto_az;
+
+// ─────────────────────────────────────────────
+// 4. COMPARTO CONSIGLIATO (Regola 1)
+// ─────────────────────────────────────────────
+function getComparto() {
+  if (rischio === 'prudente')                              return 'Garantito / Obbligazionario';
+  if (rischio === 'bilanciato' && anni < 15)               return 'Obbligazionario';
+  if (rischio === 'bilanciato' && anni >= 15)              return 'Bilanciato';
+  if (rischio === 'dinamico'   && anni < 15)               return 'Bilanciato';
+  if ((rischio === 'dinamico' || rischio === 'aggressivo') && anni >= 15) return 'Azionario / Crescita';
+  return 'Bilanciato';
+}
+const comparto = getComparto();
+
+// ─────────────────────────────────────────────
+// 5. HELPER FORMAT
+// ─────────────────────────────────────────────
+const fmt  = v => '€ ' + Math.round(v).toLocaleString('it-IT');
+const fmtK = v => '€ ' + (Math.round(v/100)*100).toLocaleString('it-IT');
+const pct  = v => (v * 100).toFixed(1) + '%';
+
+// ─────────────────────────────────────────────
+// 6. RENDER SUMMARY BOXES
+// ─────────────────────────────────────────────
+const boxes = [
+  { icon: '👤', label: 'Tipo',        val: tipoMap[tipo] || tipo },
+  { icon: '💰', label: 'Reddito',     val: rd.label },
+  { icon: '⏳', label: 'Orizzonte',   val: orz.label },
+  { icon: '📈', label: 'Profilo',     val: risc.label },
+  { icon: '💶', label: 'Contributo',  val: fmt(contributo) + '/mese', green: true },
+  { icon: '🏦', label: 'TFR',         val: tfr === 'si' ? 'In fondo' : tfr === 'no' ? 'In azienda' : 'Non so', green: tfr === 'si' },
+];
+const summaryEl = document.getElementById('summary-boxes');
+boxes.forEach(b => {
+  summaryEl.innerHTML += `
+    <div class="sum-box${b.green ? ' green' : ''}">
+      <div class="sum-icon">${b.icon}</div>
+      <span class="sum-label">${b.label}</span>
+      <span class="sum-val">${b.val}</span>
+    </div>`;
+});
+
+// ─────────────────────────────────────────────
+// 7. RENDER SITUATION ROWS
+// ─────────────────────────────────────────────
+const sitEl = document.getElementById('sit-rows');
+
+// Riga 1: Gap pensionistico
+sitEl.innerHTML += `
+  <div class="sit-row">
+    <div class="sit-row-left">
+      <div class="sit-name">Gap pensionistico stimato</div>
+      <div class="sit-desc">Con un tasso di sostituzione del ${Math.round(tassoSostituzione*100)}%,
+        la tua pensione stimata sarà di circa <strong>${fmt(pensione_stimata)}/mese</strong>
+        contro uno stipendio di <strong>${fmt(reddito_mensile)}/mese</strong>.</div>
+    </div>
+    <div class="sit-row-right">
+      <span class="sit-num red">- ${fmt(gap_mensile)}</span>
+      <span class="sit-sub">al mese</span>
+    </div>
+  </div>`;
+
+// Riga 2: Risparmio IRPEF
+sitEl.innerHTML += `
+  <div class="sit-row">
+    <div class="sit-row-left">
+      <div class="sit-name">Risparmio IRPEF immediato</div>
+      <div class="sit-desc">Versando ${fmt(contributo)}/mese (${fmt(contributo_annuo)}/anno),
+        deduci <strong>${fmt(deducibile)}/anno</strong> dall'imponibile.
+        Con aliquota marginale ${pct(rd.aliquota)} recuperi subito in busta paga.</div>
+    </div>
+    <div class="sit-row-right">
+      <span class="sit-num green">+ ${fmt(risparmio_irpef)}</span>
+      <span class="sit-sub">all'anno</span>
+    </div>
+  </div>`;
+
+// Riga 3: Montante proiettato
+sitEl.innerHTML += `
+  <div class="sit-row">
+    <div class="sit-row-left">
+      <div class="sit-name">Capitale accumulato stimato</div>
+      <div class="sit-desc">Versando ${fmt(contributo)}/mese per ${anni} anni
+        con rendimento medio del 5% annuo netto, accumuli un capitale di:</div>
+    </div>
+    <div class="sit-row-right">
+      <span class="sit-num green">${fmtK(montante)}</span>
+      <span class="sit-sub">tra ${anni} anni</span>
+    </div>
+  </div>`;
+
+// ─────────────────────────────────────────────
+// 8. TFR SECTION
+// ─────────────────────────────────────────────
+const tfrEl = document.getElementById('tfr-section');
+
+if (!isDipendente) {
+  // Nulla per autonomi
+} else if (tfr === 'nonsocosa') {
+  tfrEl.innerHTML = `
+    <div class="tfr-info">
+      <p><strong>📦 Cos'è il TFR e perché ti riguarda</strong><br><br>
+      Il TFR (Trattamento di Fine Rapporto) è circa <strong>${pct(6.91/100)} del tuo stipendio lordo</strong>
+      che il datore accantona ogni anno per te. Puoi scegliere se tenerlo in azienda
+      o trasferirlo in un fondo pensione.<br><br>
+      La scelta <strong>non è neutra</strong>: il TFR in azienda cresce a tasso fisso (~2,5%/anno)
+      e viene tassato con la tua aliquota IRPEF al momento del pensionamento.
+      In un fondo pensione può crescere di più, e viene tassato al massimo al 15%.
+      Parliamo di <strong>migliaia di euro di differenza</strong> nel lungo periodo.</p>
+    </div>`;
+} else if (tfr === 'si') {
+  tfrEl.innerHTML = `
+    <div class="tfr-info">
+      <p>✅ <strong>Hai già trasferito il TFR in fondo.</strong> Ottima mossa.
+      Continua a ottimizzare il comparto e il contributo volontario mensile
+      per massimizzare la capitalizzazione.</p>
+    </div>`;
+} else if (tfr === 'no') {
+  // TFR in azienda — calcolo delta fiscale completo
+  tfrEl.innerHTML = `
+    <div class="tfr-alert">
+      <div class="tfr-title">⚠️ Il tuo TFR in azienda ti costerà caro</div>
+      <div class="tfr-row">
+        <span>TFR accumulato stimato (oggi)</span>
+        <span>${fmtK(tfr_attuale)}</span>
+      </div>
+      <div class="tfr-row">
+        <span>TFR in azienda tra ${anni} anni (al 2,5%/anno)</span>
+        <span>${fmtK(tfr_futuro_az)}</span>
+      </div>
+      <div class="tfr-row">
+        <span>Tasse al riscatto in azienda (aliq. IRPEF ~${pct(rd.aliquota)})</span>
+        <span style="color:var(--red)">- ${fmtK(tassa_az)}</span>
+      </div>
+      <div class="tfr-row">
+        <span><strong>Netto TFR in azienda</strong></span>
+        <span><strong>${fmtK(netto_az)}</strong></span>
+      </div>
+      <div style="margin: 12px 0 6px; font-size:12px; color:#C53030; font-weight:600;">
+        Con il TFR in fondo pensione invece:
+      </div>
+      <div class="tfr-row">
+        <span>TFR in fondo tra ${anni} anni (al 5%/anno)</span>
+        <span>${fmtK(tfr_futuro_fondo)}</span>
+      </div>
+      <div class="tfr-row">
+        <span>Tasse al riscatto in fondo (aliq. ${pct(aliq_fondo)} — ridotta per legge)</span>
+        <span style="color:var(--g700)">- ${fmtK(tassa_fondo_tfr)}</span>
+      </div>
+      <div class="tfr-row">
+        <span><strong>Netto TFR in fondo</strong></span>
+        <span><strong>${fmtK(netto_fondo)}</strong></span>
+      </div>
+      <div class="tfr-delta-row">
+        <span>💰 Guadagno netto trasferendo il TFR</span>
+        <span>+ ${fmtK(delta_totale)}</span>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// 9. RECOMMENDATION CARD
+// ─────────────────────────────────────────────
+function buildReasons() {
+  const reasons = [];
+
+  // Motivo 1: IRPEF (sempre)
+  reasons.push(`Recuperi subito <strong>${fmt(risparmio_irpef)}/anno</strong> di IRPEF —
+    è come avere un rendimento garantito del ${pct(rd.aliquota)} sul tuo contributo ancor prima che i mercati si muovano.`);
+
+  // Motivo 2: Gap pensionistico
+  reasons.push(`Il tuo gap pensionistico stimato è di <strong>${fmt(gap_mensile)}/mese</strong>.
+    Un fondo pensione è lo strumento più efficiente per colmarlo nel tempo.`);
+
+  // Motivo 3: TFR (solo dipendenti con TFR in azienda)
+  if (isDipendente && tfr === 'no') {
+    reasons.push(`Trasferendo il TFR in fondo, potresti incassare
+      <strong>${fmtK(delta_totale)} in più</strong> al pensionamento —
+      solo grazie alla differenza di tassazione (${pct(aliq_fonda_label)} vs ${pct(rd.aliquota)}).`);
+  }
+
+  // Motivo 4: contributo datore (solo dipendente privato)
+  if (tipo === 'dipendente-privato' && fondo === 'no') {
+    reasons.push(`Se il tuo CCNL lo prevede, il datore di lavoro può versare
+      un <strong>contributo aggiuntivo</strong> per ogni euro che versi tu.
+      Sono soldi gratuiti che stai lasciando sul tavolo ogni mese.`);
+  }
+
+  // Motivo 5: orizzonte lungo → azionario
+  if (anni >= 20) {
+    reasons.push(`Con ${anni} anni davanti, il tempo è il tuo alleato.
+      Un comparto ${comparto.toLowerCase()} ha storicamente reso il 5–7% annuo netto,
+      contro il 2,5% fisso del TFR in azienda.`);
+  }
+
+  return reasons;
+}
+// Fix variable name
+const aliq_fonda_label = aliq_fondo;
+
+const recEl = document.getElementById('rec-card');
+const reasons = buildReasons();
+recEl.innerHTML = `
+  <div class="rec-label">La nostra raccomandazione</div>
+  <div class="rec-title">Per il tuo profilo: <br>Comparto <strong>${comparto}</strong></div>
+  <div class="rec-reasons">
+    ${reasons.map(r => `
+      <div class="rec-reason">
+        <span class="check">✓</span>
+        <span>${r}</span>
+      </div>`).join('')}
+  </div>`;
+
+// ─────────────────────────────────────────────
+// 10. FONDI PLACEHOLDER
+// ─────────────────────────────────────────────
+const irpef_annuo_str = fmt(risparmio_irpef) + '/anno';
+
+// ISC: Indicatore Sintetico di Costo (più basso è meglio, max ~3%)
+// Barra ISC: 0% = ottimo, 2% = costoso
+const fondi = [
+  {
+    id: 'A',
+    nome: 'Fondo A',
+    tipo_fondo: `Fondo pensione aperto · ${comparto}`,
+    rend5y: '+5,2%',
+    isc: 0.90,
+    aderenti: '182.000',
+    badge: 'best',
+    badge_label: '⭐ Miglior match',
+    desc: `Il miglior equilibrio tra costo e rendimento per il tuo profilo ${rischio}. ISC tra i più bassi della categoria.`,
+  },
+  {
+    id: 'B',
+    nome: 'Fondo B',
+    tipo_fondo: `Fondo pensione aperto · ${comparto}`,
+    rend5y: '+6,4%',
+    isc: 1.20,
+    aderenti: '94.000',
+    badge: 'high',
+    badge_label: '📈 Miglior rendimento',
+    desc: `Rendimento storico superiore, costo leggermente più alto. Ottimo se privilegi la crescita nel lungo periodo.`,
+  },
+  {
+    id: 'C',
+    nome: 'Fondo C',
+    tipo_fondo: `Fondo pensione aperto · ${comparto}`,
+    rend5y: '+4,1%',
+    isc: 0.75,
+    aderenti: '310.000',
+    badge: 'alt',
+    badge_label: '💰 Costo più basso',
+    desc: `Il fondo più economico della selezione. Rendimento più contenuto ma costi minimi — ideale se vuoi massimizzare la certezza.`,
+  },
+];
+
+const fondiEl = document.getElementById('fondi-list');
+fondi.forEach((f, i) => {
+  const irpef_val = fmt(risparmio_irpef);
+  const isc_pct   = (f.isc * 100).toFixed(2) + '%';
+  const isc_bar   = Math.round((f.isc / 2) * 100); // 2% = max della barra
+  fondiEl.innerHTML += `
+    <div class="fondo-card${f.badge === 'best' ? ' best' : ''}">
+      <div class="fondo-head">
+        <div>
+          <div class="fondo-title">${f.nome}</div>
+          <div class="fondo-sub">${f.tipo_fondo}</div>
+        </div>
+        <span class="badge badge-${f.badge}">${f.badge_label}</span>
+      </div>
+
+      <div class="fondo-metrics">
+        <div class="metric">
+          <span class="metric-val">${f.rend5y}</span>
+          <span class="metric-label">Rend. 5 anni</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val blue">${f.aderenti}</span>
+          <span class="metric-label">Aderenti</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">${isc_pct}</span>
+          <span class="metric-label">ISC annuo</span>
+        </div>
+      </div>
+
+      <div class="isc-bar-wrap">
+        <div class="isc-bar-label">
+          <span>Costo annuo (ISC)</span>
+          <span>${isc_pct} · ${f.isc <= 0.9 ? '✅ Basso' : f.isc <= 1.2 ? '🟡 Nella media' : '🟠 Alto'}</span>
+        </div>
+        <div class="isc-track"><div class="isc-fill" style="width:${isc_bar}%"></div></div>
+      </div>
+
+      <div class="fondo-irpef">
+        <span class="irpef-label">🎁 Sgravio IRPEF stimato su tuo contributo</span>
+        <span class="irpef-val">${irpef_val}/anno</span>
+      </div>
+
+      <div class="fondo-footer">
+        <div class="fondo-desc">${f.desc}</div>
+        <button class="btn-fondo" onclick="selectFondo('${f.id}')">Scelgo →</button>
+      </div>
+    </div>`;
+});
+
+// ─────────────────────────────────────────────
+// 11. HERO DINAMICO
+// ─────────────────────────────────────────────
+document.getElementById('hero-title').textContent =
+  `I fondi ${comparto.toLowerCase()} consigliati per te`;
+document.getElementById('hero-sub').textContent =
+  `Profilo ${rischio} · Orizzonte ${orz.label} · Dati aggiornati COVIP`;
+
+// ─────────────────────────────────────────────
+// 12. ACTIONS
+// ─────────────────────────────────────────────
+function selectFondo(id) {
+  alert(`✅ Hai selezionato il Fondo ${id}.\n\n→ Collegamento al form di adesione / contatto esperto.`);
+}
+function ctaClick() {
+  alert('→ Collegamento al form di contatto esperto.');
+}
+</script>
+</body>
+</html>
